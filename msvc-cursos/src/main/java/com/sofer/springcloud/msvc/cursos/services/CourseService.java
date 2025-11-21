@@ -15,4 +15,5 @@ public interface CourseService {
     Optional<User> enrollUser(User user, Long courseId);
     Optional<User> createUser(User user, Long courseId);
     Optional<User> deleteUser(User user, Long courseId);
+    Optional<Course> update(Long id, Course course);
 }

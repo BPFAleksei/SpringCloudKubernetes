@@ -1,4 +1,4 @@
-package com.sofer.springcloud.msvc.usuarios;
+package com.sofer.springcloud.msvc.users;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;

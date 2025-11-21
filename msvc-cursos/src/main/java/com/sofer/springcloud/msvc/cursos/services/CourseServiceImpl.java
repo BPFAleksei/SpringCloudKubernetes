@@ -98,4 +98,18 @@ public class CourseServiceImpl implements CourseService{
 
         return Optional.of(remoteUser);
     }
+
+    @Override
+    @Transactional
+    public Optional<Course> update(Long id, Course course) {
+        Optional<Course> optionalCourse = courseRepository.findById(id);
+        if (optionalCourse.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Course courseDb = optionalCourse.get();
+        courseDb.setName(course.getName());
+        Course saved = courseRepository.save(courseDb);
+        return Optional.of(saved);
+    }
 }

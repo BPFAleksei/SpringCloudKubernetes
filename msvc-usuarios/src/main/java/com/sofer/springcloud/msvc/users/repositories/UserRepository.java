@@ -1,6 +1,6 @@
-package com.sofer.springcloud.msvc.usuarios.repositories;
+package com.sofer.springcloud.msvc.users.repositories;
 
-import com.sofer.springcloud.msvc.usuarios.models.entities.User;
+import com.sofer.springcloud.msvc.users.models.entities.User;
 import org.springframework.data.repository.CrudRepository;
 
 import java.util.Optional;

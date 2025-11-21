@@ -1,4 +1,4 @@
-package com.sofer.springcloud.msvc.usuarios.models.entities;
+package com.sofer.springcloud.msvc.users.models.entities;
 
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Email;
