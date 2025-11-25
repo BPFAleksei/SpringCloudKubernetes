@@ -11,7 +11,8 @@ public interface CourseService {
     Optional<Course> findById(Long id);
     Course save(Course course);
     void delete(Long id);
-
+    Optional<Course> findUsersByCourseId(Long id);
+    void deleteCourseUserById(Long id);
     Optional<User> enrollUser(User user, Long courseId);
     Optional<User> createUser(User user, Long courseId);
     Optional<User> deleteUser(User user, Long courseId);

@@ -45,6 +45,7 @@ public class CourseServiceImpl implements CourseService{
     }
 
     @Override
+    @Transactional
     public Optional<User> enrollUser(User user, Long courseId) {
         Optional<Course> optionalCourse = courseRepository.findById(courseId);
         if (optionalCourse.isEmpty()) {
@@ -65,6 +66,7 @@ public class CourseServiceImpl implements CourseService{
     }
 
     @Override
+    @Transactional
     public Optional<User> createUser(User user, Long courseId) {
         Optional<Course> courseDb = courseRepository.findById(courseId);
         if(courseDb.isPresent()){
@@ -80,6 +82,7 @@ public class CourseServiceImpl implements CourseService{
     }
 
     @Override
+    @Transactional
     public Optional<User> deleteUser(User user, Long courseId) {
         Optional<Course> optionalCourse = courseRepository.findById(courseId);
         if (optionalCourse.isEmpty()) {
@@ -91,12 +94,14 @@ public class CourseServiceImpl implements CourseService{
 
         Course course = optionalCourse.get();
 
-        CourseUser courseUserLink = new CourseUser();
-        courseUserLink.setUserId(remoteUser.getId());
-        course.removeCourseUser(courseUserLink);
-        courseRepository.save(course);
+        // Eliminar CourseUser por userId en lugar de depender de equals() en entidades transient
+        boolean removed = course.getCourseUserList().removeIf(cu -> cu.getUserId() != null && cu.getUserId().equals(remoteUser.getId()));
+        if (removed) {
+            courseRepository.save(course);
+            return Optional.of(remoteUser);
+        }
 
-        return Optional.of(remoteUser);
+        return Optional.empty();
     }
 
     @Override
@@ -111,5 +116,29 @@ public class CourseServiceImpl implements CourseService{
         courseDb.setName(course.getName());
         Course saved = courseRepository.save(courseDb);
         return Optional.of(saved);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Optional<Course> findUsersByCourseId(Long id) {
+        Optional<Course> optionalCourse = courseRepository.findById(id);
+        if (optionalCourse.isPresent()) {
+            Course course = optionalCourse.get();
+            if (!course.getCourseUserList().isEmpty()) {
+                List<Long> userIds = course.getCourseUserList().stream()
+                        .map(CourseUser::getUserId)
+                        .toList();
+                List<User> users = userClientRest.getUsersByCourse(userIds);
+                course.setUsers(users);
+            }
+            return Optional.of(course);
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    @Transactional
+    public void deleteCourseUserById(Long id) {
+        courseRepository.deleteCourseUserById(id);
     }
 }

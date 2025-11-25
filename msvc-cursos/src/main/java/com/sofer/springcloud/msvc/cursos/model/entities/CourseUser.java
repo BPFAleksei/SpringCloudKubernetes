@@ -2,8 +2,6 @@ package com.sofer.springcloud.msvc.cursos.model.entities;
 
 import jakarta.persistence.*;
 
-import java.util.List;
-
 @Entity
 @Table(name="cursos_usuario")
 public class CourseUser {
@@ -42,12 +40,18 @@ public class CourseUser {
             return id.equals(that.id);
         }
 
-        // Si no hay ID (entidades transient), comparar por identidad de objeto
+        // Si no hay ID (entidades transient), comparar por userId si está disponible
+        if (userId != null && that.userId != null) {
+            return userId.equals(that.userId);
+        }
+
         return false;
     }
 
     @Override
     public int hashCode() {
-        return (id != null) ? id.hashCode() : System.identityHashCode(this);
+        if (id != null) return id.hashCode();
+        if (userId != null) return userId.hashCode();
+        return System.identityHashCode(this);
     }
 }

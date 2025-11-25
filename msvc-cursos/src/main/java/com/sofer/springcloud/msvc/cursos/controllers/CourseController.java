@@ -4,6 +4,7 @@ import com.sofer.springcloud.msvc.cursos.dto.ApiError;
 import com.sofer.springcloud.msvc.cursos.model.User;
 import com.sofer.springcloud.msvc.cursos.model.entities.Course;
 import com.sofer.springcloud.msvc.cursos.services.CourseService;
+import feign.FeignException;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -32,7 +33,7 @@ public class CourseController {
 
     @GetMapping("/{id}")
     public ResponseEntity<?> findById(@PathVariable Long id){
-        return courseService.findById(id)
+        return courseService.findUsersByCourseId(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
@@ -69,18 +70,65 @@ public class CourseController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping("/enrollCourseUser/{courseId}")
+    @PutMapping("/{courseId}/users")
     public ResponseEntity<?> enrollUser (@Valid @RequestBody User user, BindingResult result, @PathVariable Long courseId){
         if(result.hasErrors()){
             return validate(result);
         }
-        Optional<User> userDb = courseService.enrollUser(user,courseId);
+        Optional<User> userDb;
+        try{
+            userDb = courseService.enrollUser(user,courseId);
+        } catch (FeignException ex){
+            return ResponseEntity.badRequest().body(ApiError.fromMessage(ex.getMessage()));
+        }
+
         return userDb
                 .map(u -> {
                     log.info("User enrolled id={} to courseId={}", u.getId(), courseId);
                     return ResponseEntity.ok(u);
                 })
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/{courseId}/users")
+    public ResponseEntity<?> createCourseUser (@Valid @RequestBody User user, @PathVariable Long courseId) {
+        Optional<User> userDb;
+        try {
+            userDb = courseService.createUser(user, courseId);
+        } catch (FeignException ex) {
+            return ResponseEntity.badRequest().body(ApiError.fromMessage("No se pudo crear el usuario: " + ex.getMessage()));
+        }
+        if(userDb.isPresent()){
+            log.info("User created id={} and enrolled to courseId={}", userDb.get().getId(), courseId);
+            return ResponseEntity.status(HttpStatus.CREATED).body(userDb.get());
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+    @DeleteMapping("/{courseId}/users")
+    public ResponseEntity<?> deleteCourseUser (@Valid @RequestBody User user, BindingResult result, @PathVariable Long courseId){
+        if(result.hasErrors()){
+            return validate(result);
+        }
+        Optional<User> userDb;
+        try{
+            userDb = courseService.deleteUser(user,courseId);
+        } catch (FeignException ex){
+            return ResponseEntity.badRequest().body(ApiError.fromMessage(ex.getMessage()));
+        }
+        if(userDb.isPresent()){
+            log.info("User deleted id={} from courseId={}", userDb.get().getId(), courseId);
+            return ResponseEntity.status(HttpStatus.NO_CONTENT).build();
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    @DeleteMapping("/course-users/{id}")
+    public ResponseEntity<?> deleteCourseUserById (@PathVariable("id") Long userId){
+        courseService.deleteCourseUserById(userId);
+        log.info("User deleted id={} from all courses", userId);
+        return ResponseEntity.noContent().build();
     }
 
     private static ResponseEntity<ApiError> validate(BindingResult result) {

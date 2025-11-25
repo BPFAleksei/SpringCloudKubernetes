@@ -10,6 +10,7 @@ public interface UserService {
     Optional<User> findById(Long id);
     User save(User user);
     void deleteById(Long id);
+    List<User> listByIds(Iterable<Long> ids);
     Optional<User> findByEmail(String email);
     Optional<User> update(Long id, User userParam);
 }

@@ -70,6 +70,11 @@ public class UserController {
         return ResponseEntity.notFound().build();
     }
 
+    @GetMapping("/users-by-course")
+    public ResponseEntity<List<User>> getUsersByCourse(@RequestParam List<Long> ids){
+        return ResponseEntity.ok(userService.listByIds(ids));
+    }
+
     private static ResponseEntity<ApiError> validate(BindingResult result) {
         return ResponseEntity.badRequest().body(ApiError.fromBindingResult(result));
     }

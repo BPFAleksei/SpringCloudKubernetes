@@ -1,5 +1,6 @@
 package com.sofer.springcloud.msvc.users.services;
 
+import com.sofer.springcloud.msvc.users.clients.CourseClientRest;
 import com.sofer.springcloud.msvc.users.models.entities.User;
 import com.sofer.springcloud.msvc.users.repositories.UserRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -13,6 +14,9 @@ import java.util.Optional;
 public class UserServiceImpl implements UserService {
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private CourseClientRest courseClientRest;
 
     @Override
     @Transactional(readOnly=true)
@@ -45,6 +49,7 @@ public class UserServiceImpl implements UserService {
     @Transactional
     public void deleteById(Long id) {
         userRepository.deleteById(id);
+        courseClientRest.deleteCourseUserById(id);
     }
 
     @Override
@@ -85,4 +90,8 @@ public class UserServiceImpl implements UserService {
         return Optional.of(saved);
     }
 
+    @Override
+    public List<User> listByIds(Iterable<Long> ids) {
+        return (List<User>) userRepository.findAllById(ids);
+    }
 }
